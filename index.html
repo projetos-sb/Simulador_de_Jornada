@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Simulador de Jornada 5x2</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--tx:#1b2433;--mut:#64708a;--bd:#e2e7f0;--pri:#2f5bea;--pri2:#e8eefe;--wk:#3b82f6;--br:#f59e0b;--ok:#16a34a;--warn:#b45309;--warnbg:#fff4e0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1420;--card:#171e2e;--tx:#e8edf7;--mut:#93a0ba;--bd:#27314a;--pri:#6b8cff;--pri2:#202c52;--wk:#4f8df5;--br:#fbbf24;--ok:#4ade80;--warn:#fbbf24;--warnbg:#3a2d10}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:1000px;margin:0 auto;padding:18px 14px 40px}
+h1{font-size:1.5rem;margin:0}.sub{color:var(--mut);margin:4px 0 18px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:14px}
+h2{font-size:1rem;margin:0 0 12px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+label{display:block;font-size:.8rem;color:var(--mut);margin-bottom:4px;font-weight:600}
+input,select{width:100%;padding:10px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);color:var(--tx);font:inherit}
+.seg{display:flex;border:1px solid var(--bd);border-radius:9px;overflow:hidden}
+.seg button{flex:1;padding:10px;border:0;background:var(--bg);color:var(--tx);font:inherit;cursor:pointer}
+.seg button.on{background:var(--pri);color:#fff;font-weight:600}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.opt{border:2px solid var(--bd);border-radius:12px;padding:12px;cursor:pointer;background:var(--card);text-align:left;color:var(--tx);font:inherit}
+.opt.on{border-color:var(--pri);background:var(--pri2)}
+.opt b{font-size:1.1rem}.opt small{display:block;color:var(--mut)}
+.times{display:flex;justify-content:space-between;margin-top:8px;font-variant-numeric:tabular-nums;font-size:.85rem}
+.times span{display:block;color:var(--mut);font-size:.7rem}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.kp div{background:var(--pri2);border-radius:10px;padding:10px}.kp b{display:block;font-size:1.15rem}.kp span{font-size:.75rem;color:var(--mut)}
+.sc{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:560px;font-variant-numeric:tabular-nums}
+th,td{padding:8px;border-bottom:1px solid var(--bd);text-align:left;font-size:.88rem}th{color:var(--mut);font-size:.75rem}
+.gt{min-width:640px}.row{display:flex;align-items:center;margin:5px 0}.nm{width:110px;padding-right:8px;font-size:.8rem;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ne{min-width:140px;padding:7px 9px}
+.bar{position:relative;height:22px;flex:1;background:var(--bg);border-radius:6px;overflow:hidden}
+.bar i{position:absolute;top:0;bottom:0}.ax{margin-left:110px;position:relative;height:18px;font-size:.7rem;color:var(--mut)}
+.ax span{position:absolute;transform:translateX(-50%)}
+.lg{display:flex;gap:14px;font-size:.8rem;color:var(--mut);margin-top:8px}.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px}
+.note{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 12px;margin:8px 0;font-size:.87rem}
+.ok{background:var(--pri2);color:var(--tx)}
+.fine{color:var(--mut);font-size:.78rem}
+</style>
+</head>
+<body>
+<div class="w">
+<h1>Simulador de Jornada 5x2</h1>
+<p class="sub">Simule jornadas de 5 dias de trabalho e 2 de folga, com intervalos escalonados entre empregados.</p>
+
+<div class="card"><h2>Parâmetros</h2>
+<div class="g">
+<div><label>Carga semanal</label><div class="seg" id="wk"><button data-v="42" class="on">42 h</button><button data-v="40">40 h</button></div></div>
+<div><label for="n">Nº de empregados</label><input id="n" type="number" min="1" max="30" value="3"></div>
+<div><label for="st">Início da jornada *</label><input id="st" type="time" value="08:00"></div>
+<div><label for="sg">Intervalo sugerido (opcional)</label><input id="sg" type="time"></div>
+</div></div>
+
+<div class="card"><h2>Opções de intervalo</h2><div class="opts" id="opts"></div></div>
+<div id="out"></div>
+<p class="fine">Referência: CLT art. 71 (intervalo de 1h a 2h para jornadas acima de 6h) e interjornada mínima de 11h. A regra assume até 6h de trabalho contínuo antes do intervalo e mínimo de 2h após o início. Convenções coletivas podem alterar esses limites; este simulador é uma ferramenta de apoio e não substitui a análise jurídica.</p>
+</div>
+<script>
+var S={w:42,b:60,names:[]},$=function(i){return document.getElementById(i)};
+var esc=function(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")};
+var nm=function(i){return S.names[i]||"Empregado "+(i+1)};
+var p2=function(x){return String(x).padStart(2,"0")};
+var tm=function(m){m=((m%1440)+1440)%1440;return p2(Math.floor(m/60))+":"+p2(m%60)};
+var du=function(m){var h=Math.floor(m/60),r=m%60;return h+"h"+(r?p2(r):"")};
+var pt=function(v){if(!v)return null;var a=v.split(":");return +a[0]*60+ +a[1]};
+var BR=[60,90,120];
+
+function calc(b,n,st,sg,w){
+  var work=w*60/5,lo=120,hi=Math.min(360,work-60),notes=[],pref,ok=true;
+  if(sg!=null){
+    var o=((sg-st)%1440+1440)%1440;pref=o;
+    if(o<lo||o>hi){pref=Math.min(hi,Math.max(lo,o));
+      notes.push("O horário sugerido ("+tm(sg)+") não foi aplicado: "+(o<lo?"o intervalo não pode começar com menos de 2h de trabalho após a entrada":"o empregado passaria mais de 6h de trabalho contínuo sem intervalo")+". Foi usado "+tm(st+pref)+", o horário legal mais próximo.");}
+  }else pref=Math.min(hi,Math.max(lo,240));
+  var slots=[];for(var s=lo;s<=hi;s+=15)slots.push(s);if(slots.indexOf(pref)<0)slots.push(pref);
+  var ov=function(a,c){return Math.max(0,b-Math.abs(a-c))},as=[];
+  for(var i=0;i<n;i++){
+    if(!i){as.push(pref);continue}
+    var best=null,bc=null;
+    slots.forEach(function(s){var c=0;as.forEach(function(a){c+=ov(s,a)});
+      var k=[c,Math.abs(s-pref)];if(!bc||k[0]<bc[0]||(k[0]==bc[0]&&k[1]<bc[1])){bc=k;best=s}});
+    as.push(best);
+  }
+  var max=0;for(var t=0;t<hi+b+5;t+=5){var c=0;as.forEach(function(a){if(t>=a&&t<a+b)c++});max=Math.max(max,c)}
+  var tot=0;for(i=0;i<n;i++)for(var j=i+1;j<n;j++)tot+=ov(as[i],as[j]);
+  as.forEach(function(a,i){
+    if(i&&a!=pref){var who=[];as.forEach(function(c,j){if(j<i&&ov(a,c)==0&&Math.abs(a-c)<=b+60)who.push(j+1)});}
+  });
+  if(n>1){
+    if(tot==0)notes.push("Todos os "+n+" intervalos de "+du(b)+" foram distribuídos sem nenhuma coincidência.");
+    else notes.push("Com "+n+" empregados e intervalo de "+du(b)+", a janela legal (entre 2h e 6h de trabalho) não comporta todos sem sobreposição. Coincidência mínima obtida: no máximo "+max+" empregados simultâneos no intervalo ("+tot+" min de sobreposição somados entre pares).");
+    var moved=as.filter(function(a,i){return i&&a!=pref}).length;
+    if(moved)notes.push("Os demais empregados tiveram o intervalo deslocado em relação ao do Empregado 1 ("+tm(st+pref)+") justamente para reduzir a coincidência.");
+  }
+  var end=st+as.reduce(function(m,a){return Math.max(m,a)},0)*0+work+b;
+  if(end-st>0&&(st+work+b)>1440)notes.push("A saída ocorre após a meia-noite (dia seguinte). Verifique adicional noturno (22h às 5h).");
+  return{b:b,work:work,as:as,max:max,tot:tot,notes:notes,pref:pref,end:st+work+b};
+}
+
+function render(){
+  var n=Math.max(1,Math.min(30,+$("n").value||1)),st=pt($("st").value),sg=pt($("sg").value);
+  if(st==null){$("out").innerHTML='<div class="note">Informe o horário de início da jornada.</div>';return}
+  var R={};BR.forEach(function(b){R[b]=calc(b,n,st,sg,S.w)});
+  $("opts").innerHTML=BR.map(function(b){var r=R[b];
+    return '<button class="opt'+(b==S.b?" on":"")+'" data-b="'+b+'"><b>Intervalo de '+du(b)+'</b><small>'+(n>1?(r.tot==0?"Sem coincidências":"Máx. "+r.max+" simultâneos"):"Jornada única")+'</small><div class="times"><div><span>Entrada</span>'+tm(st)+'</div><div><span>Intervalo</span>'+tm(st+r.as[0])+'</div><div><span>Saída</span>'+tm(r.end)+'</div></div></button>'}).join("");
+  var r=R[S.b],work=r.work,wk=S.w,html='';
+  html+='<div class="card"><h2>Resultado: intervalo de '+du(S.b)+'</h2><div class="kp">'+
+   '<div><b>'+du(work)+'</b><span>Jornada diária efetiva</span></div>'+
+   '<div><b>'+wk+'h</b><span>Semanal (seg a sex)</span></div>'+
+   '<div><b>'+wk*5+'h</b><span>Mensal (referência)</span></div>'+
+   '<div><b>'+du(work+S.b)+'</b><span>Permanência diária</span></div></div>';
+  r.notes.forEach(function(t,i){html+='<div class="note'+(/sem nenhuma/.test(t)?" ok":"")+'">'+t.replace("Empregado 1",esc(nm(0)))+'</div>'});
+  html+='<div class="sc"><table><tr><th>Empregado (toque para editar o nome)</th><th>Entrada</th><th>Saída p/ intervalo</th><th>Retorno</th><th>Saída</th><th>Jornada</th></tr>';
+  r.as.forEach(function(a,i){html+='<tr><td><input class="ne" data-i="'+i+'" value="'+esc(S.names[i]||"")+'" placeholder="Empregado '+(i+1)+'" maxlength="30"></td><td>'+tm(st)+'</td><td>'+tm(st+a)+'</td><td>'+tm(st+a+S.b)+'</td><td>'+tm(r.end)+'</td><td>'+du(work)+'</td></tr>'});
+  html+='</table></div></div>';
+  var T=r.end-st,tk='';for(var m=0;m<=T;m+=60)tk+='<span style="left:'+m/T*100+'%">'+tm(st+m)+'</span>';
+  html+='<div class="card"><h2>Linha do tempo</h2><div class="sc"><div class="gt"><div class="ax"><div style="position:relative">'+tk+'</div></div>';
+  r.as.forEach(function(a,i){var f=function(x){return x/T*100};
+    html+='<div class="row"><div class="nm" data-i="'+i+'">'+esc(nm(i))+'</div><div class="bar"><i style="left:0;width:'+f(a)+'%;background:var(--wk)"></i><i style="left:'+f(a)+'%;width:'+f(S.b)+'%;background:var(--br)"></i><i style="left:'+f(a+S.b)+'%;width:'+f(T-a-S.b)+'%;background:var(--wk)"></i></div></div>'});
+  html+='<div class="lg"><span><i style="background:var(--wk)"></i>Trabalho</span><span><i style="background:var(--br)"></i>Intervalo</span></div></div></div></div>';
+  $("out").innerHTML=html;
+}
+$("wk").onclick=function(e){var v=e.target.dataset.v;if(!v)return;S.w=+v;[].forEach.call($("wk").children,function(c){c.classList.toggle("on",c.dataset.v==v)});render()};
+$("opts").onclick=function(e){var o=e.target.closest(".opt");if(o){S.b=+o.dataset.b;render()}};
+["n","st","sg"].forEach(function(i){$(i).oninput=render});
+$("out").addEventListener("input",function(e){var t=e.target;if(!t.classList.contains("ne"))return;var i=+t.dataset.i;S.names[i]=t.value.trim();var l=document.querySelector('.nm[data-i="'+i+'"]');if(l)l.textContent=nm(i)});
+render();
+</script>
+</body>
+</html>
