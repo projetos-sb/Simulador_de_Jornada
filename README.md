@@ -1,1 +1,0 @@
-# Simulador_de_Jornada
