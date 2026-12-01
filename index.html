@@ -41,7 +41,9 @@ th,td{padding:8px;border-bottom:1px solid var(--bd);text-align:left;font-size:.8
 .vw{display:flex;border:1px solid var(--bd);border-radius:9px;overflow:hidden;background:var(--card)}.vw button{border:0;background:none;color:var(--mut);padding:7px 10px;cursor:pointer;display:flex}.vw button.on{background:var(--pri);color:#fff}.vw svg{width:20px;height:20px}
 .pdf{border:0;background:var(--pri);color:#fff;border-radius:9px;padding:9px 14px;font:inherit;font-weight:600;cursor:pointer}
 .w.m{max-width:440px}.w.m .g,.w.m .opts{grid-template-columns:1fr}.w.m .kp{grid-template-columns:1fr 1fr}
-.w.d{max-width:1000px}.w.d .g{grid-template-columns:repeat(4,minmax(0,1fr))}.w.d .opts{grid-template-columns:repeat(3,minmax(0,1fr))}.w.d .kp{grid-template-columns:repeat(4,minmax(0,1fr))}
+.w.d{max-width:1000px}.w.d .g{grid-template-columns:repeat(6,minmax(0,1fr))}.w.d .g>div{grid-column:span 2}.w.d .g>div:nth-child(4),.w.d .g>div:nth-child(5){grid-column:span 3}.w.d .g>.fd{grid-column:1/-1}.w.d .opts{grid-template-columns:repeat(3,minmax(0,1fr))}.w.d .kp{grid-template-columns:repeat(4,minmax(0,1fr))}
+.fd{grid-column:1/-1}.days{display:flex;gap:6px;flex-wrap:wrap}.days button{flex:1;min-width:46px;padding:10px 4px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);color:var(--tx);font:inherit;cursor:pointer}.days button.on{background:var(--br);border-color:var(--br);color:#1b2433;font-weight:700}
+.ws{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:10px}.ws div{border-radius:9px;padding:8px 2px;text-align:center;background:var(--pri2);font-size:.78rem}.ws div.f{background:var(--warnbg);color:var(--warn)}.ws b{display:block;font-size:.85rem}
 .ps{display:none}
 @media print{:root:not([data-theme="light"]){--bg:#fff;--card:#fff;--tx:#000;--mut:#555;--bd:#ccc;--pri2:#eef2ff;--wk:#3b82f6;--br:#f59e0b;--warnbg:#fff4e0;--warn:#b45309}.noprint{display:none!important}.ps{display:block;margin-bottom:12px;font-size:.85rem}.w{max-width:none!important}body{background:#fff}.card{break-inside:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.ne{border:0;background:none;padding:0}.sc{overflow:visible}}
 </style>
@@ -54,9 +56,12 @@ th,td{padding:8px;border-bottom:1px solid var(--bd);text-align:left;font-size:.8
 <div class="card noprint"><h2>Parâmetros</h2>
 <div class="g">
 <div><label>Carga semanal</label><div class="seg" id="wk"><button data-v="42" class="on">42 h</button><button data-v="40">40 h</button></div></div>
-<div><label for="n">Nº de empregados</label><input id="n" type="number" min="1" max="30" value="3"></div>
+
 <div><label for="st">Início da jornada *</label><input id="st" type="time" value="08:00"></div>
 <div><label for="sg">Intervalo sugerido (opcional)</label><input id="sg" type="time"></div>
+<div><label for="n">Nº de empregados</label><input id="n" type="number" min="1" max="30" value="3"></div>
+<div><label for="esq">Esquema de intervalo</label><select id="esq"><option value="nao">Não coincidir</option><option value="parcial">Coincidência parcial</option><option value="total">Coincidência total</option></select></div>
+<div class="fd"><label>Dias de folga (selecione exatamente 2; toque em outro dia para trocar)</label><div class="days" id="days"></div></div>
 </div></div>
 
 <div class="card noprint"><h2>Opções de intervalo</h2><div class="opts" id="opts"></div></div>
@@ -65,12 +70,12 @@ th,td{padding:8px;border-bottom:1px solid var(--bd);text-align:left;font-size:.8
 <p class="fine">Referência: CLT art. 71 (intervalo de 1h a 2h para jornadas acima de 6h) e interjornada mínima de 11h. A regra assume até 6h de trabalho contínuo antes do intervalo e mínimo de 2h após o início. Convenções coletivas podem alterar esses limites; este simulador é uma ferramenta de apoio e não substitui a análise jurídica.</p>
 </div>
 <script>
-var S={w:42,b:60,names:[]},$=function(i){return document.getElementById(i)};
+var S={w:42,b:60,names:[],off:[6,0]},$=function(i){return document.getElementById(i)};
 var esc=function(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")};
 var nm=function(i){return S.names[i]||"Empregado "+(i+1)};
 var K="sj5x2";
-function save(){try{localStorage.setItem(K,JSON.stringify({w:S.w,b:S.b,names:S.names,n:$("n").value,st:$("st").value,sg:$("sg").value,vx:S.vx}))}catch(e){}}
-function load(){try{var d=JSON.parse(localStorage.getItem(K)||"null");if(!d)return;S.w=d.w||42;S.b=d.b||60;S.names=d.names||[];S.vx=d.vx;$("n").value=d.n||3;$("st").value=d.st||"08:00";$("sg").value=d.sg||"";[].forEach.call($("wk").children,function(c){c.classList.toggle("on",+c.dataset.v==S.w)})}catch(e){}}
+function save(){try{localStorage.setItem(K,JSON.stringify({w:S.w,b:S.b,names:S.names,n:$("n").value,st:$("st").value,sg:$("sg").value,vx:S.vx,esq:$("esq").value,off:S.off}))}catch(e){}}
+function load(){try{var d=JSON.parse(localStorage.getItem(K)||"null");if(!d)return;S.w=d.w||42;S.b=d.b||60;S.names=d.names||[];S.vx=d.vx;S.off=(d.off&&d.off.length==2)?d.off:[6,0];$("esq").value=d.esq||"nao";$("n").value=d.n||3;$("st").value=d.st||"08:00";$("sg").value=d.sg||"";[].forEach.call($("wk").children,function(c){c.classList.toggle("on",+c.dataset.v==S.w)})}catch(e){}}
 function isMob(){var s=Math.min(screen.width,screen.height);return /Mobi|Android|iPhone|iPod/i.test(navigator.userAgent)||(matchMedia("(pointer:coarse)").matches&&s<820)}
 function vp(v){var m=document.querySelector('meta[name="viewport"]');if(!m)return;m.setAttribute("content",v=="d"&&isMob()?"width=1024, viewport-fit=cover":"width=device-width, initial-scale=1, viewport-fit=cover")}
 function view(v){S.v=v;vp(v);var w=document.querySelector(".w");w.classList.toggle("m",v=="m");w.classList.toggle("d",v=="d");[].forEach.call($("vw").children,function(c){c.classList.toggle("on",c.dataset.v==v)})}
@@ -80,7 +85,44 @@ var du=function(m){var h=Math.floor(m/60),r=m%60;return h+"h"+(r?p2(r):"")};
 var pt=function(v){if(!v)return null;var a=v.split(":");return +a[0]*60+ +a[1]};
 var BR=[60,90,120];
 
-function calc(b,n,st,sg,w){
+var DN=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"],DF=["Domingo","Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Sábado"],ORD=[1,2,3,4,5,6,0];
+function drawDays(){$("days").innerHTML=ORD.map(function(d){return '<button data-d="'+d+'" title="'+DF[d]+'" class="'+(S.off.indexOf(d)>=0?"on":"")+'">'+DN[d]+'</button>'}).join("")}
+function weekStrip(work){var h='<div class="ws">';ORD.forEach(function(d){var f=S.off.indexOf(d)>=0;h+='<div class="'+(f?"f":"")+'" title="'+DF[d]+'">'+DN[d]+'<b>'+(f?"Folga":du(work))+'</b></div>'});h+='</div>';
+ var off=ORD.filter(function(d){return S.off.indexOf(d)>=0}),dd=Math.abs(S.off[0]-S.off[1]);
+ h+='<p class="fine" style="margin:0 0 12px">Folgas: '+off.map(function(d){return DF[d]}).join(" e ")+(dd==1||dd==6?" (consecutivas)":" (não consecutivas)")+'.</p>';
+ if(S.off.indexOf(0)<0)h+='<div class="note">Nenhuma folga cai no domingo: o repouso semanal remunerado deve coincidir, preferencialmente, com o domingo (CLT, art. 67). Verifique convenção coletiva ou autorização aplicável.</div>';
+ return h}
+function calc(b,n,st,sg,w,esq){
+ var work=w*60/5,lo=120,hi=Math.min(360,work-60),notes=[],pref;
+ if(sg!=null){var o=((sg-st)%1440+1440)%1440;pref=o;
+  if(o<lo||o>hi){pref=Math.min(hi,Math.max(lo,o));notes.push("O horário sugerido ("+tm(sg)+") não foi aplicado: "+(o<lo?"o intervalo não pode começar com menos de 2h de trabalho após a entrada":"o empregado passaria mais de 6h de trabalho contínuo sem intervalo")+". Foi usado "+tm(st+pref)+", o horário legal mais próximo.")}
+ }else pref=Math.min(hi,Math.max(lo,240));
+ var slots=[];for(var s=lo;s<=hi;s+=15)slots.push(s);if(slots.indexOf(pref)<0)slots.push(pref);
+ var ov=function(a,c){return Math.max(0,b-Math.abs(a-c))},par=b<=60?30:60;
+ var run=function(tol,anc){var as=[anc];
+  for(var i=1;i<n;i++){var best=null,bc=null;
+   slots.forEach(function(s){var c=0,ok=true;as.forEach(function(a){var x=ov(s,a);c+=x;if(x>tol)ok=false});
+    if(!ok)return;var k=[c,Math.abs(s-pref)];if(!bc||k[0]<bc[0]||(k[0]==bc[0]&&k[1]<bc[1])){bc=k;best=s}});
+   if(best==null)return null;as.push(best)}
+  return as};
+ var by=slots.slice().sort(function(x,y){return Math.abs(x-pref)-Math.abs(y-pref)});
+ var tols=esq=="parcial"?[par,b]:[0,par,b],as=null,lv=-1,anc=pref;
+ if(esq=="parcial"){var stp=b-par,span=(n-1)*stp,want=pref-Math.floor((n-1)/2)*stp,f=Math.max(lo,Math.min(hi-span,want));
+  if(span<=hi-lo){as=[];for(var q=0;q<n;q++)as.push(f+q*stp);lv=par;anc=pref;if(f!==want&&n>1)notes.push("Os intervalos foram deslocados para caber na janela legal (2h a 6h de trabalho).")}}
+ if(esq=="total")as=Array(n).fill(pref);
+ else if(!as)for(var ti=0;ti<tols.length&&!as;ti++)for(var ki=0;ki<by.length&&!as;ki++){as=run(tols[ti],by[ki]);if(as){lv=tols[ti];anc=by[ki]}}
+ var max=0;for(var t2=0;t2<hi+b+5;t2+=5){var c2=0;as.forEach(function(a){if(t2>=a&&t2<a+b)c2++});max=Math.max(max,c2)}
+ var tot=0,mp=0;for(var i=0;i<n;i++)for(var j=i+1;j<n;j++){var x=ov(as[i],as[j]);tot+=x;mp=Math.max(mp,x)}
+ if(n>1){
+  if(sg!=null&&anc!=pref&&esq!="total")notes.push("O intervalo sugerido do Empregado 1 foi ajustado para "+tm(st+anc)+" porque, mantendo "+tm(st+pref)+", não seria possível distribuir os "+n+" intervalos no esquema escolhido.");
+  if(esq=="total")notes.push("Coincidência total: todos os intervalos começam e terminam juntos ("+tm(st+pref)+" às "+tm(st+pref+b)+").");
+  else if(mp==0)notes.push("Todos os "+n+" intervalos de "+du(b)+" foram distribuídos sem nenhuma coincidência.");
+  else if(lv==par)notes.push((esq=="nao"?"Não foi possível evitar a coincidência com "+n+" empregados e intervalo de "+du(b)+": flexibilizado para coincidência parcial. ":"Coincidência parcial: ")+"Sobreposição máxima de "+mp+" min entre pares (limite de "+par+" min).");
+  else notes.push("O esquema escolhido não coube na janela legal (2h a 6h de trabalho) com "+n+" empregados e intervalo de "+du(b)+": a coincidência foi flexibilizada ao mínimo possível (máx. "+mp+" min entre pares; até "+max+" empregados simultâneos).");
+ }
+ if(st+work+b>1440)notes.push("A saída ocorre após a meia-noite (dia seguinte). Verifique adicional noturno (22h às 5h).");
+ return{b:b,work:work,as:as,max:max,tot:tot,mp:mp,notes:notes,pref:pref,end:st+work+b}}
+function calcOld(b,n,st,sg,w){
   var work=w*60/5,lo=120,hi=Math.min(360,work-60),notes=[],pref,ok=true;
   if(sg!=null){
     var o=((sg-st)%1440+1440)%1440;pref=o;
@@ -115,15 +157,16 @@ function calc(b,n,st,sg,w){
 function render(){
   var n=Math.max(1,Math.min(30,+$("n").value||1)),st=pt($("st").value),sg=pt($("sg").value);
   if(st==null){$("out").innerHTML='<div class="note">Informe o horário de início da jornada.</div>';return}
-  var R={};BR.forEach(function(b){R[b]=calc(b,n,st,sg,S.w)});
+  var R={};BR.forEach(function(b){R[b]=calc(b,n,st,sg,S.w,$("esq").value)});
   $("opts").innerHTML=BR.map(function(b){var r=R[b];
     return '<button class="opt'+(b==S.b?" on":"")+'" data-b="'+b+'"><b>Intervalo de '+du(b)+'</b><small>'+(n>1?(r.tot==0?"Sem coincidências":"Máx. "+r.max+" simultâneos"):"Jornada única")+'</small><div class="times"><div><span>Entrada</span>'+tm(st)+'</div><div><span>Intervalo</span>'+tm(st+r.as[0])+'</div><div><span>Saída</span>'+tm(r.end)+'</div></div></button>'}).join("");
   var r=R[S.b],work=r.work,wk=S.w,html='';
   html+='<div class="card"><h2>Resultado: intervalo de '+du(S.b)+'</h2><div class="kp">'+
    '<div><b>'+du(work)+'</b><span>Jornada diária efetiva</span></div>'+
-   '<div><b>'+wk+'h</b><span>Semanal (seg a sex)</span></div>'+
+   '<div><b>'+wk+'h</b><span>Semanal ('+ORD.filter(function(d){return S.off.indexOf(d)<0}).map(function(d){return DN[d]}).join(", ")+')</span></div>'+
    '<div><b>'+wk*5+'h</b><span>Mensal (referência)</span></div>'+
    '<div><b>'+du(work+S.b)+'</b><span>Permanência diária</span></div></div>';
+  html+=weekStrip(work);
   r.notes.forEach(function(t,i){html+='<div class="note'+(/sem nenhuma/.test(t)?" ok":"")+'">'+t.replace("Empregado 1",esc(nm(0)))+'</div>'});
   html+='<div class="sc"><table><tr><th>Empregado (toque para editar o nome)</th><th>Entrada</th><th>Saída p/ intervalo</th><th>Retorno</th><th>Saída</th><th>Jornada</th></tr>';
   r.as.forEach(function(a,i){html+='<tr><td><input class="ne" data-i="'+i+'" value="'+esc(S.names[i]||"")+'" placeholder="Empregado '+(i+1)+'" maxlength="30"></td><td>'+tm(st)+'</td><td>'+tm(st+a)+'</td><td>'+tm(st+a+S.b)+'</td><td>'+tm(r.end)+'</td><td>'+du(work)+'</td></tr>'});
@@ -134,14 +177,15 @@ function render(){
     html+='<div class="row"><div class="nm" data-i="'+i+'">'+esc(nm(i))+'</div><div class="bar"><i style="left:0;width:'+f(a)+'%;background:var(--wk)"></i><i style="left:'+f(a)+'%;width:'+f(S.b)+'%;background:var(--br)"></i><i style="left:'+f(a+S.b)+'%;width:'+f(T-a-S.b)+'%;background:var(--wk)"></i></div></div>'});
   html+='<div class="lg"><span><i style="background:var(--wk)"></i>Trabalho</span><span><i style="background:var(--br)"></i>Intervalo</span></div></div></div></div>';
   $("out").innerHTML=html;
-  $("ps").innerHTML="<b>Parâmetros:</b> carga de "+wk+"h semanais · "+n+" empregado(s) · início às "+tm(st)+" · intervalo de "+du(S.b)+(sg!=null?" · intervalo sugerido "+tm(sg):"")+" · gerado em "+new Date().toLocaleDateString("pt-BR");
+  $("ps").innerHTML="<b>Parâmetros:</b> carga de "+wk+"h semanais · "+n+" empregado(s) · início às "+tm(st)+" · intervalo de "+du(S.b)+(sg!=null?" · intervalo sugerido "+tm(sg):"")+" · esquema: "+$("esq").selectedOptions[0].text+" · folgas: "+ORD.filter(function(d){return S.off.indexOf(d)>=0}).map(function(d){return DN[d]}).join("/")+" · gerado em "+new Date().toLocaleDateString("pt-BR");
   save();
 }
 $("wk").onclick=function(e){var v=e.target.dataset.v;if(!v)return;S.w=+v;[].forEach.call($("wk").children,function(c){c.classList.toggle("on",c.dataset.v==v)});render()};
 $("opts").onclick=function(e){var o=e.target.closest(".opt");if(o){S.b=+o.dataset.b;render()}};
-["n","st","sg"].forEach(function(i){$(i).oninput=render});
+["n","st","sg","esq"].forEach(function(i){$(i).oninput=render});
+$("days").onclick=function(e){var b=e.target.closest("button");if(!b)return;var d=+b.dataset.d;if(S.off.indexOf(d)>=0)return;S.off=[S.off[1],d];drawDays();render()};
 $("out").addEventListener("input",function(e){var t=e.target;if(!t.classList.contains("ne"))return;var i=+t.dataset.i;S.names[i]=t.value.trim();var l=document.querySelector('.nm[data-i="'+i+'"]');if(l)l.textContent=nm(i);save()});
-load();view(S.vx||(isMob()?"m":"d"));
+load();drawDays();view(S.vx||(isMob()?"m":"d"));
 $("vw").onclick=function(e){var b=e.target.closest("button");if(b){S.vx=b.dataset.v;view(S.vx);save()}};
 $("pdf").onclick=function(){render();try{window.print()}catch(e){alert("Use o menu do navegador para imprimir ou salvar como PDF.")}};
 render();
