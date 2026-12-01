@@ -37,14 +37,21 @@ th,td{padding:8px;border-bottom:1px solid var(--bd);text-align:left;font-size:.8
 .note{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 12px;margin:8px 0;font-size:.87rem}
 .ok{background:var(--pri2);color:var(--tx)}
 .fine{color:var(--mut);font-size:.78rem}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.tb{display:flex;gap:8px;align-items:center}
+.vw{display:flex;border:1px solid var(--bd);border-radius:9px;overflow:hidden;background:var(--card)}.vw button{border:0;background:none;color:var(--mut);padding:7px 10px;cursor:pointer;display:flex}.vw button.on{background:var(--pri);color:#fff}.vw svg{width:20px;height:20px}
+.pdf{border:0;background:var(--pri);color:#fff;border-radius:9px;padding:9px 14px;font:inherit;font-weight:600;cursor:pointer}
+.w.m{max-width:440px}.w.m .g,.w.m .opts{grid-template-columns:1fr}.w.m .kp{grid-template-columns:1fr 1fr}
+.w.d{max-width:1000px}.w.d .g{grid-template-columns:repeat(4,minmax(0,1fr))}.w.d .opts{grid-template-columns:repeat(3,minmax(0,1fr))}.w.d .kp{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ps{display:none}
+@media print{:root:not([data-theme="light"]){--bg:#fff;--card:#fff;--tx:#000;--mut:#555;--bd:#ccc;--pri2:#eef2ff;--wk:#3b82f6;--br:#f59e0b;--warnbg:#fff4e0;--warn:#b45309}.noprint{display:none!important}.ps{display:block;margin-bottom:12px;font-size:.85rem}.w{max-width:none!important}body{background:#fff}.card{break-inside:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.ne{border:0;background:none;padding:0}.sc{overflow:visible}}
 </style>
 </head>
 <body>
 <div class="w">
-<h1>Simulador de Jornada 5x2</h1>
+<div class="top"><h1>Simulador de Jornada 5x2</h1><div class="tb noprint"><div class="vw" id="vw"><button data-v="m" title="Visualização celular" aria-label="Visualização celular"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg></button><button data-v="d" title="Visualização notebook" aria-label="Visualização notebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="1"/><line x1="2" y1="19" x2="22" y2="19"/></svg></button></div><button class="pdf" id="pdf">Salvar PDF</button></div></div>
 <p class="sub">Simule jornadas de 5 dias de trabalho e 2 de folga, com intervalos escalonados entre empregados.</p>
 
-<div class="card"><h2>Parâmetros</h2>
+<div class="card noprint"><h2>Parâmetros</h2>
 <div class="g">
 <div><label>Carga semanal</label><div class="seg" id="wk"><button data-v="42" class="on">42 h</button><button data-v="40">40 h</button></div></div>
 <div><label for="n">Nº de empregados</label><input id="n" type="number" min="1" max="30" value="3"></div>
@@ -52,7 +59,8 @@ th,td{padding:8px;border-bottom:1px solid var(--bd);text-align:left;font-size:.8
 <div><label for="sg">Intervalo sugerido (opcional)</label><input id="sg" type="time"></div>
 </div></div>
 
-<div class="card"><h2>Opções de intervalo</h2><div class="opts" id="opts"></div></div>
+<div class="card noprint"><h2>Opções de intervalo</h2><div class="opts" id="opts"></div></div>
+<div class="ps" id="ps"></div>
 <div id="out"></div>
 <p class="fine">Referência: CLT art. 71 (intervalo de 1h a 2h para jornadas acima de 6h) e interjornada mínima de 11h. A regra assume até 6h de trabalho contínuo antes do intervalo e mínimo de 2h após o início. Convenções coletivas podem alterar esses limites; este simulador é uma ferramenta de apoio e não substitui a análise jurídica.</p>
 </div>
@@ -60,6 +68,12 @@ th,td{padding:8px;border-bottom:1px solid var(--bd);text-align:left;font-size:.8
 var S={w:42,b:60,names:[]},$=function(i){return document.getElementById(i)};
 var esc=function(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")};
 var nm=function(i){return S.names[i]||"Empregado "+(i+1)};
+var K="sj5x2";
+function save(){try{localStorage.setItem(K,JSON.stringify({w:S.w,b:S.b,names:S.names,n:$("n").value,st:$("st").value,sg:$("sg").value,vx:S.vx}))}catch(e){}}
+function load(){try{var d=JSON.parse(localStorage.getItem(K)||"null");if(!d)return;S.w=d.w||42;S.b=d.b||60;S.names=d.names||[];S.vx=d.vx;$("n").value=d.n||3;$("st").value=d.st||"08:00";$("sg").value=d.sg||"";[].forEach.call($("wk").children,function(c){c.classList.toggle("on",+c.dataset.v==S.w)})}catch(e){}}
+function isMob(){var s=Math.min(screen.width,screen.height);return /Mobi|Android|iPhone|iPod/i.test(navigator.userAgent)||(matchMedia("(pointer:coarse)").matches&&s<820)}
+function vp(v){var m=document.querySelector('meta[name="viewport"]');if(!m)return;m.setAttribute("content",v=="d"&&isMob()?"width=1024, viewport-fit=cover":"width=device-width, initial-scale=1, viewport-fit=cover")}
+function view(v){S.v=v;vp(v);var w=document.querySelector(".w");w.classList.toggle("m",v=="m");w.classList.toggle("d",v=="d");[].forEach.call($("vw").children,function(c){c.classList.toggle("on",c.dataset.v==v)})}
 var p2=function(x){return String(x).padStart(2,"0")};
 var tm=function(m){m=((m%1440)+1440)%1440;return p2(Math.floor(m/60))+":"+p2(m%60)};
 var du=function(m){var h=Math.floor(m/60),r=m%60;return h+"h"+(r?p2(r):"")};
@@ -120,11 +134,16 @@ function render(){
     html+='<div class="row"><div class="nm" data-i="'+i+'">'+esc(nm(i))+'</div><div class="bar"><i style="left:0;width:'+f(a)+'%;background:var(--wk)"></i><i style="left:'+f(a)+'%;width:'+f(S.b)+'%;background:var(--br)"></i><i style="left:'+f(a+S.b)+'%;width:'+f(T-a-S.b)+'%;background:var(--wk)"></i></div></div>'});
   html+='<div class="lg"><span><i style="background:var(--wk)"></i>Trabalho</span><span><i style="background:var(--br)"></i>Intervalo</span></div></div></div></div>';
   $("out").innerHTML=html;
+  $("ps").innerHTML="<b>Parâmetros:</b> carga de "+wk+"h semanais · "+n+" empregado(s) · início às "+tm(st)+" · intervalo de "+du(S.b)+(sg!=null?" · intervalo sugerido "+tm(sg):"")+" · gerado em "+new Date().toLocaleDateString("pt-BR");
+  save();
 }
 $("wk").onclick=function(e){var v=e.target.dataset.v;if(!v)return;S.w=+v;[].forEach.call($("wk").children,function(c){c.classList.toggle("on",c.dataset.v==v)});render()};
 $("opts").onclick=function(e){var o=e.target.closest(".opt");if(o){S.b=+o.dataset.b;render()}};
 ["n","st","sg"].forEach(function(i){$(i).oninput=render});
-$("out").addEventListener("input",function(e){var t=e.target;if(!t.classList.contains("ne"))return;var i=+t.dataset.i;S.names[i]=t.value.trim();var l=document.querySelector('.nm[data-i="'+i+'"]');if(l)l.textContent=nm(i)});
+$("out").addEventListener("input",function(e){var t=e.target;if(!t.classList.contains("ne"))return;var i=+t.dataset.i;S.names[i]=t.value.trim();var l=document.querySelector('.nm[data-i="'+i+'"]');if(l)l.textContent=nm(i);save()});
+load();view(S.vx||(isMob()?"m":"d"));
+$("vw").onclick=function(e){var b=e.target.closest("button");if(b){S.vx=b.dataset.v;view(S.vx);save()}};
+$("pdf").onclick=function(){render();try{window.print()}catch(e){alert("Use o menu do navegador para imprimir ou salvar como PDF.")}};
 render();
 </script>
 </body>
